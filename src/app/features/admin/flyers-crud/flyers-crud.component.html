@@ -1,0 +1,115 @@
+<div class="crud-container">
+  <div class="crud-header">
+    <h2>Manage Store Flyers</h2>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <span class="material-icons-round">add</span>
+      <span>Add Flyer</span>
+    </button>
+  </div>
+
+  <!-- Table list -->
+  <div class="card table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Flyer ID</th>
+          <th>Flyer Title (EN)</th>
+          <th>Retail Partner</th>
+          <th>Total Pages</th>
+          <th>Validity Duration</th>
+          <th>Views</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of flyers()">
+          <td>
+            <img [src]="f.cover_image_url" class="admin-table-flyer-cover" alt="cover">
+          </td>
+          <td>{{ f.id }}</td>
+          <td>{{ f.title_en }}</td>
+          <td>{{ f.store?.name_en || 'Store ID: ' + f.store_id }}</td>
+          <td><strong class="pages-count">{{ f.total_pages }} Pages</strong></td>
+          <td>
+            <div class="code-column-desc" style="font-size:11px">
+              <span>From: <strong>{{ f.valid_from }}</strong></span>
+              <span>Until: <strong class="text-danger">{{ f.valid_until }}</strong></span>
+            </div>
+          </td>
+          <td>{{ f.view_count }}</td>
+          <td>
+            <span class="badge" [class.badge-featured]="f.is_active === 1" [class.badge-discount]="f.is_active === 0">
+              {{ f.is_active === 1 ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons-cell">
+              <button class="btn-icon" (click)="openEditModal(f)" title="Edit Booklet Info"><span class="material-icons-round">edit</span></button>
+              <a [routerLink]="['/admin/flyers', f.id, 'pages']" class="btn-icon text-primary" title="Flyer Pages"><span class="material-icons-round">auto_stories</span></a>
+              <button class="btn-icon text-danger" (click)="deleteFlyer(f.id)" title="Remove Flyer"><span class="material-icons-round">delete</span></button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingFlyerId ? 'Edit Flyer Booklet' : 'Add Flyer Booklet' }}</h3>
+        <button class="btn-icon border-none" (click)="closeModal()"><span class="material-icons-round">close</span></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="flyerForm" (submit)="onSubmit()" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Flyer Title (EN)</label>
+            <input type="text" formControlName="title_en" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Flyer Title (AR)</label>
+            <input type="text" formControlName="title_ar" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Retail Partner Store</label>
+            <select formControlName="store_id" class="form-control">
+              <option value="" disabled>Select Store</option>
+              <option *ngFor="let s of stores()" [value]="s.id">{{ s.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City Scope</label>
+            <select formControlName="city_id" class="form-control">
+              <option value="" disabled>Select City</option>
+              <option *ngFor="let c of cities()" [value]="c.id">{{ c.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cover Image URL</label>
+            <input type="text" formControlName="cover_image_url" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">PDF File URL (Optional)</label>
+            <input type="text" formControlName="pdf_url" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valid From</label>
+            <input type="date" formControlName="valid_from" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valid Until</label>
+            <input type="date" formControlName="valid_until" class="form-control">
+          </div>
+          <div class="form-group checkbox-label">
+            <input type="checkbox" formControlName="is_active">
+            <span>Active Status</span>
+          </div>
+          <button type="submit" [disabled]="flyerForm.invalid" class="btn btn-primary w-full">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

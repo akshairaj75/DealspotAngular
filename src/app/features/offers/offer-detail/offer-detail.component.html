@@ -1,0 +1,204 @@
+<div class="spinner-container" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="offer-detail-container" *ngIf="!loading && offer()">
+  <!-- Back navigation -->
+  <div class="detail-navigation">
+    <a routerLink="/offers" class="btn-outline btn btn-back">
+      <span class="material-icons-round">arrow_back</span>
+      <span>Back to Offers</span>
+    </a>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Left Column: Gallery & Store card -->
+    <div class="detail-left">
+      <!-- Image Gallery -->
+      <div class="gallery-wrapper card">
+        <div class="main-image">
+          <img [src]="activeImage()" [alt]="offer() | translate:'title'">
+        </div>
+        <!-- Thumbnails -->
+        <div class="thumbnails-list" *ngIf="offer()?.images && offer()!.images!.length > 1">
+          <button 
+            *ngFor="let img of offer()?.images" 
+            (click)="activeImage.set(img.image_url)"
+            class="thumb-btn"
+            [class.active]="activeImage() === img.image_url"
+          >
+            <img [src]="img.image_url" alt="thumbnail">
+          </button>
+        </div>
+      </div>
+
+      <!-- Store Details Panel -->
+      <div class="store-panel card">
+        <div class="store-panel-header">
+          <img [src]="offer()?.store?.logo_url" class="store-panel-logo">
+          <div class="store-panel-info">
+            <div class="store-name-row">
+              <h3>
+                <a [routerLink]="['/stores', offer()?.store_id]">{{ offer()?.store | translate:'name' }}</a>
+              </h3>
+              <span class="material-icons-round verified-icon" *ngIf="offer()?.store?.is_verified === 1">verified</span>
+            </div>
+            <p class="store-panel-desc">{{ currentLang() === 'en' ? 'Verified Partner Shop' : 'شريك معتمد لدى ديل سبوت' }}</p>
+          </div>
+        </div>
+
+        <div class="store-panel-actions">
+          <button 
+            class="btn w-full" 
+            [class.btn-primary]="!isFollowingStore()" 
+            [class.btn-outline]="isFollowingStore()"
+            (click)="toggleFollowStore()"
+          >
+            <span class="material-icons-round">{{ isFollowingStore() ? 'check' : 'favorite' }}</span>
+            <span>{{ isFollowingStore() ? 'Following Store' : 'Follow Store' }}</span>
+          </button>
+          
+          <a [routerLink]="['/stores', offer()?.store_id, 'branches']" class="btn btn-outline w-full">
+            <span class="material-icons-round">storefront</span>
+            <span>View Store Branches</span>
+          </a>
+        </div>
+
+        <!-- Branches Quick list -->
+        <div class="branches-quick-list" *ngIf="branches().length > 0">
+          <h4>{{ currentLang() === 'en' ? 'Active Branches:' : 'الفروع النشطة:' }}</h4>
+          <div class="branch-item-quick" *ngFor="let b of branches().slice(0, 3)">
+            <span class="material-icons-round text-muted font-sm">place</span>
+            <div class="branch-quick-desc">
+              <p class="branch-quick-name">{{ b.branch_name }}</p>
+              <p class="branch-quick-hours">{{ b.open_time.slice(0, 5) }} - {{ b.close_time.slice(0, 5) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Offer description & coupon tools -->
+    <div class="detail-right">
+      <!-- Badges and Title -->
+      <div class="badge-row-detail">
+        <span class="badge badge-discount">-{{ offer()?.discount_pct }}% OFF</span>
+        <span class="badge badge-flash" *ngIf="offer()?.is_flash === 1">Flash Deal</span>
+        <span class="badge badge-featured" *ngIf="offer()?.is_featured === 1">Featured Deal</span>
+      </div>
+
+      <h1 class="offer-title-detail">{{ offer() | translate:'title' }}</h1>
+
+      <!-- Price Box -->
+      <div class="price-box-detail">
+        <div class="price-row-detail">
+          <span class="detail-offer-price">{{ offer()?.offer_price }} SAR</span>
+          <span class="detail-original-price">{{ offer()?.original_price }} SAR</span>
+        </div>
+        <p class="savings-text">
+          {{ currentLang() === 'en' ? 'You save:' : 'نسبة التوفير:' }} 
+          <strong>{{ (offer()!.original_price - offer()!.offer_price).toFixed(2) }} SAR</strong>
+        </p>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="actions-box-detail">
+        <button class="btn btn-primary" (click)="toggleSave()" [class.btn-outline]="isSaved()">
+          <span class="material-icons-round">{{ isSaved() ? 'bookmark' : 'bookmark_border' }}</span>
+          <span>{{ isSaved() ? 'Saved to Bookmarks' : 'Save Offer' }}</span>
+        </button>
+        <button class="btn btn-outline btn-icon-only" (click)="shareOffer()" title="Copy share link">
+          <span class="material-icons-round">share</span>
+        </button>
+      </div>
+
+      <!-- Timeline details -->
+      <div class="timeline-box card">
+        <div class="timeline-header">
+          <span class="material-icons-round">calendar_today</span>
+          <span>{{ currentLang() === 'en' ? 'Offer Validity Duration' : 'فترة صلاحية العرض' }}</span>
+        </div>
+        <div class="timeline-body">
+          <div class="timeline-dates">
+            <div>
+              <p class="timeline-date-label">Valid From</p>
+              <p class="timeline-date-val">{{ offer()?.valid_from }}</p>
+            </div>
+            <div class="timeline-arrow">
+              <span class="material-icons-round">arrow_forward</span>
+            </div>
+            <div>
+              <p class="timeline-date-label">Valid Until</p>
+              <p class="timeline-date-val text-danger">{{ offer()?.valid_until }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coupon Code reveal Box -->
+      <div class="coupon-box card" *ngIf="coupon()">
+        <div class="coupon-icon-header">
+          <span class="material-icons-round">confirmation_number</span>
+          <div>
+            <h4>{{ currentLang() === 'en' ? 'Discount Coupon Available' : 'كوبون خصم متاح' }}</h4>
+            <p *ngIf="coupon()?.discount_type === 'PERCENTAGE'">{{ coupon()?.discount_value }}% off orders over {{ coupon()?.min_cart_value }} SAR</p>
+            <p *ngIf="coupon()?.discount_type === 'FIXED'">{{ coupon()?.discount_value }} SAR off orders over {{ coupon()?.min_cart_value }} SAR</p>
+          </div>
+        </div>
+
+        <div class="coupon-action-area">
+          <button class="btn btn-primary w-full" *ngIf="!couponRevealed" (click)="revealCoupon()">
+            <span class="material-icons-round">visibility</span>
+            <span>Reveal Coupon Code</span>
+          </button>
+
+          <div class="revealed-coupon-wrapper" *ngIf="couponRevealed">
+            <span class="coupon-code-label">{{ coupon()?.code }}</span>
+            <button class="btn btn-primary btn-copy" (click)="copyCouponCode(coupon()!.code)">
+              <span class="material-icons-round">{{ couponCopied ? 'check' : 'content_copy' }}</span>
+              <span>{{ couponCopied ? 'Copied!' : 'Copy Code' }}</span>
+            </button>
+          </div>
+        </div>
+        <p class="coupon-note">Valid until: {{ coupon()?.valid_until }}</p>
+      </div>
+
+      <!-- Product Link Details -->
+      <div class="product-panel card" *ngIf="offer()?.product">
+        <div class="product-panel-header">
+          <span class="material-icons-round">shopping_bag</span>
+          <h4>{{ currentLang() === 'en' ? 'Product Specifications' : 'مواصفات المنتج' }}</h4>
+        </div>
+        <div class="product-panel-body">
+          <div class="product-meta-item">
+            <span class="meta-name">Product Name:</span>
+            <span class="meta-val">{{ offer()?.product | translate:'name' }}</span>
+          </div>
+          <div class="product-meta-item">
+            <span class="meta-name">Brand:</span>
+            <span class="meta-val">{{ offer()?.product | translate:'brand' }}</span>
+          </div>
+          <div class="product-meta-item">
+            <span class="meta-name">SKU:</span>
+            <span class="meta-val">{{ offer()?.product?.sku }}</span>
+          </div>
+          <div class="product-meta-item">
+            <span class="meta-name">Unit:</span>
+            <span class="meta-val">{{ offer()?.product?.unit_size }} {{ offer()?.product?.unit }}</span>
+          </div>
+        </div>
+        <a [routerLink]="['/products', offer()?.product_id]" class="btn btn-outline w-full" style="margin-top: 10px;">
+          <span class="material-icons-round">info</span>
+          <span>View Detailed Specs</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="empty-state" *ngIf="!loading && !offer()">
+  <span class="material-icons-round empty-state-icon">error_outline</span>
+  <h3 class="empty-state-title">Offer not found</h3>
+  <p class="empty-state-desc">The deal you are looking for has expired or does not exist.</p>
+  <a routerLink="/offers" class="btn btn-primary">Go to Offer Directory</a>
+</div>

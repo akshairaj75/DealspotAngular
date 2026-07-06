@@ -1,0 +1,289 @@
+/* Product Detail Component CSS */
+
+.product-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-navigation {
+  display: flex;
+}
+
+.btn-back {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr;
+  gap: 40px;
+}
+
+/* Left Column */
+.detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.gallery-wrapper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.main-image {
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #f8fafc;
+  border-radius: var(--radius-md);
+}
+
+.main-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.thumbnails-list {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.thumb-btn {
+  width: 70px;
+  height: 70px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.thumb-btn.active {
+  border-color: var(--primary);
+}
+
+.thumb-btn img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+.barcode-card {
+  padding: 20px;
+}
+
+.barcode-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.barcode-header h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.barcode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.meta-item strong {
+  color: var(--text-primary);
+}
+
+/* Right Column */
+.detail-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.brand-badge {
+  display: inline-block;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  margin-bottom: 10px;
+}
+
+.product-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.product-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.specs-table-card {
+  padding: 20px;
+}
+
+.specs-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.specs-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.specs-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.specs-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.specs-table tr:last-child {
+  border-bottom: none;
+}
+
+.specs-table td {
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.spec-key {
+  color: var(--text-secondary);
+  font-weight: 600;
+  width: 35%;
+}
+
+.spec-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Related Offers */
+.related-offers-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.related-title {
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.offers-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.related-offer-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 16px;
+}
+
+.related-offer-store-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+  padding: 4px;
+}
+
+.related-offer-store-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.related-offer-info {
+  flex: 1;
+}
+
+.related-offer-info h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.related-offer-info h4 a:hover {
+  color: var(--primary);
+}
+
+.related-offer-dates {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.related-offer-price-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.related-offer-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--danger);
+}
+
+.related-original-price {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+@media (max-width: 991px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

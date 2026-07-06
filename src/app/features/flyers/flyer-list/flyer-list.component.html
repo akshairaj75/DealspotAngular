@@ -1,0 +1,60 @@
+<div class="flyer-list-container">
+  <!-- Section Title -->
+  <div class="flyer-list-header">
+    <h1 class="page-title">{{ currentLang() === 'en' ? 'Active Store Flyers' : 'المنشورات الترويجية' }}</h1>
+    <p class="page-subtitle">{{ currentLang() === 'en' ? 'Flip through digital saving catalogs and store brochures' : 'تصفح مجلات عروض المتاجر الأسبوعية والتخفيضات الكبرى' }}</p>
+  </div>
+
+  <!-- Search Filter Bar -->
+  <div class="flyer-filters card">
+    <div class="search-field">
+      <span class="material-icons-round search-field-icon">search</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        [placeholder]="currentLang() === 'en' ? 'Search flyer titles or store names...' : 'ابحث عن عروض ومجلات المتاجر...'" 
+        class="form-control"
+      >
+    </div>
+  </div>
+
+  <!-- Spinner state -->
+  <div class="spinner-container" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && getFilteredFlyers().length === 0">
+    <span class="material-icons-round empty-state-icon">menu_book</span>
+    <h3 class="empty-state-title">No flyers found</h3>
+    <p class="empty-state-desc">There are no flyers active in {{ cityService.selectedCity() | translate:'name' }} right now matching your parameters.</p>
+  </div>
+
+  <!-- Flyers Grid -->
+  <div class="grid-flyers" *ngIf="!loading && getFilteredFlyers().length > 0">
+    <div class="flyer-card card" *ngFor="let flyer of getFilteredFlyers()">
+      <div class="flyer-image-wrapper">
+        <img [src]="flyer.cover_image_url" [alt]="flyer | translate:'title'">
+        <div class="flyer-overlay">
+          <a [routerLink]="['/flyers', flyer.id]" class="btn btn-primary">
+            <span class="material-icons-round">auto_stories</span>
+            <span>Open Flyer</span>
+          </a>
+        </div>
+      </div>
+      <div class="flyer-card-body">
+        <a [routerLink]="['/stores', flyer.store_id]" class="store-badge-row">
+          <img [src]="flyer.store?.logo_url" class="mini-store-logo">
+          <span>{{ flyer.store | translate:'name' }}</span>
+        </a>
+        <h3 class="flyer-title">
+          <a [routerLink]="['/flyers', flyer.id]">{{ flyer | translate:'title' }}</a>
+        </h3>
+        <div class="flyer-card-footer">
+          <span class="pages-count">{{ flyer.total_pages }} Pages</span>
+          <span class="validity-dates">Until: {{ flyer.valid_until }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="spinner-container" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="flyer-viewer-container" *ngIf="!loading && flyer()">
+  <!-- Header row -->
+  <div class="viewer-header">
+    <div class="viewer-nav">
+      <a routerLink="/flyers" class="btn-outline btn btn-back">
+        <span class="material-icons-round">arrow_back</span>
+        <span>Back to Flyers</span>
+      </a>
+    </div>
+    <div class="viewer-info">
+      <h1 class="viewer-title">{{ flyer() | translate:'title' }}</h1>
+      <p class="viewer-store">
+        {{ flyer()?.store | translate:'name' }} &bull; Valid until: {{ flyer()?.valid_until }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Viewer Workspace -->
+  <div class="viewer-workspace" *ngIf="pages().length > 0; else noPages">
+    <div class="book-container card">
+      <!-- Left arrow -->
+      <button 
+        class="nav-page-btn prev-btn" 
+        [disabled]="currentPageIndex() === 0" 
+        (click)="prevPage()"
+      >
+        <span class="material-icons-round">chevron_left</span>
+      </button>
+
+      <!-- Main Page image -->
+      <div class="active-page-viewport">
+        <img 
+          [src]="getCurrentPage()?.image_url" 
+          [alt]="'Flyer page ' + (currentPageIndex() + 1)"
+          class="active-page-img"
+        >
+      </div>
+
+      <!-- Right arrow -->
+      <button 
+        class="nav-page-btn next-btn" 
+        [disabled]="currentPageIndex() === pages().length - 1" 
+        (click)="nextPage()"
+      >
+        <span class="material-icons-round">chevron_right</span>
+      </button>
+    </div>
+
+    <!-- Page indicator -->
+    <div class="page-indicator-bar">
+      <span>Page {{ currentPageIndex() + 1 }} of {{ pages().length }}</span>
+    </div>
+
+    <!-- Horizontal Thumbnails Strip -->
+    <div class="thumbnails-strip-card card">
+      <div class="strip-header">
+        <span class="material-icons-round">auto_stories</span>
+        <span>All Pages</span>
+      </div>
+      <div class="thumbnails-strip-scroll">
+        <button 
+          *ngFor="let page of pages(); let idx = index" 
+          (click)="jumpToPage(idx)"
+          class="strip-thumb-btn"
+          [class.active]="currentPageIndex() === idx"
+        >
+          <img [src]="page.thumb_url" [alt]="'Page ' + page.page_number">
+          <span class="thumb-page-num">{{ page.page_number }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noPages>
+    <div class="empty-state">
+      <span class="material-icons-round empty-state-icon">menu_book</span>
+      <h3 class="empty-state-title">No pages found</h3>
+      <p class="empty-state-desc">This flyer does not contain any scanned pages yet.</p>
+    </div>
+  </ng-template>
+</div>

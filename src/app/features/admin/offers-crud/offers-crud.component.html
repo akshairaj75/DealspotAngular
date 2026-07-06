@@ -1,0 +1,163 @@
+<div class="crud-container">
+  <div class="crud-header">
+    <h2>Manage Deals & Promotions</h2>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <span class="material-icons-round">add</span>
+      <span>Create Offer</span>
+    </button>
+  </div>
+
+  <!-- Table list -->
+  <div class="card table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Offer Title (EN)</th>
+          <th>Retail Partner</th>
+          <th>Catalog Item</th>
+          <th>Original / Offer Price</th>
+          <th>Discount</th>
+          <th>Validity Duration</th>
+          <th>Badge</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let o of offers()">
+          <td>{{ o.id }}</td>
+          <td>
+            <div style="max-width: 200px; font-weight:700" class="text-ellipsis">{{ o.title_en }}</div>
+          </td>
+          <td>{{ o.store?.name_en || 'Store ID: ' + o.store_id }}</td>
+          <td>{{ o.product?.name_en || 'No catalog item' }}</td>
+          <td>
+            <div class="code-column-desc">
+              <span>Original: <strong class="original-price" style="text-decoration:none">{{ o.original_price }} SAR</strong></span>
+              <span>Offer: <strong class="offer-price">{{ o.offer_price }} SAR</strong></span>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-discount">-{{ o.discount_pct }}%</span>
+          </td>
+          <td>
+            <div class="code-column-desc" style="font-size:11px">
+              <span>From: <strong>{{ o.valid_from }}</strong></span>
+              <span>Until: <strong class="text-danger">{{ o.valid_until }}</strong></span>
+            </div>
+          </td>
+          <td>
+            <span class="badge" [class.badge-featured]="o.badge_type === 'FEATURED'" [class.badge-flash]="o.badge_type === 'FLASH'">
+              {{ o.badge_type }}
+            </span>
+          </td>
+          <td>
+            <span class="badge" [class.badge-featured]="o.is_active === 1" [class.badge-discount]="o.is_active === 0">
+              {{ o.is_active === 1 ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons-cell">
+              <button class="btn-icon" (click)="openEditModal(o)" title="Edit Offer Settings"><span class="material-icons-round">edit</span></button>
+              <a [routerLink]="['/admin/offers', o.id, 'images']" class="btn-icon text-primary" title="Offer Images"><span class="material-icons-round">image</span></a>
+              <button class="btn-icon text-danger" (click)="deleteOffer(o.id)" title="Remove Offer"><span class="material-icons-round">delete</span></button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingOfferId ? 'Edit Promotion Deal' : 'Add Promotion Deal' }}</h3>
+        <button class="btn-icon border-none" (click)="closeModal()"><span class="material-icons-round">close</span></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="offerForm" (submit)="onSubmit()" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Offer Title (EN)</label>
+            <input type="text" formControlName="title_en" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Offer Title (AR)</label>
+            <input type="text" formControlName="title_ar" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Retail Partner Store</label>
+            <select formControlName="store_id" class="form-control">
+              <option value="" disabled>Select Store</option>
+              <option *ngFor="let s of stores()" [value]="s.id">{{ s.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catalog Linked Product (Optional)</label>
+            <select formControlName="product_id" class="form-control">
+              <option [ngValue]="null">No product mapping (Generic Store promotion)</option>
+              <option *ngFor="let p of products()" [value]="p.id">{{ p.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select formControlName="category_id" class="form-control">
+              <option value="" disabled>Select Category</option>
+              <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City Scope</label>
+            <select formControlName="city_id" class="form-control">
+              <option value="" disabled>Select City</option>
+              <option *ngFor="let c of cities()" [value]="c.id">{{ c.name_en }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Original Price (SAR)</label>
+            <input type="number" step="0.01" formControlName="original_price" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Offer Price (SAR)</label>
+            <input type="number" step="0.01" formControlName="offer_price" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount Percentage (Auto Computed)</label>
+            <input type="text" formControlName="discount_pct" class="form-control" style="background:#e2e8f0; font-weight:700">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Promotion Badge</label>
+            <select formControlName="badge_type" class="form-control">
+              <option value="NONE">No Badge (NONE)</option>
+              <option value="FEATURED">Featured Deal</option>
+              <option value="FLASH">Flash Deal</option>
+              <option value="BOGO">Buy 1 Get 1 (BOGO)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valid From (YYYY-MM-DD)</label>
+            <input type="date" formControlName="valid_from" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valid Until (YYYY-MM-DD)</label>
+            <input type="date" formControlName="valid_until" class="form-control">
+          </div>
+          <div class="form-group checkbox-label">
+            <input type="checkbox" formControlName="is_featured">
+            <span>Set as Featured in recommendations</span>
+          </div>
+          <div class="form-group checkbox-label">
+            <input type="checkbox" formControlName="is_flash">
+            <span>Set as Flash Deal (limited time slider)</span>
+          </div>
+          <div class="form-group checkbox-label">
+            <input type="checkbox" formControlName="is_active">
+            <span>Active Status</span>
+          </div>
+          <button type="submit" [disabled]="offerForm.invalid" class="btn btn-primary w-full">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

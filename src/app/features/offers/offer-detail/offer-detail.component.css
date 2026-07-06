@@ -1,0 +1,386 @@
+/* Offer Detail Component Stylesheet */
+
+.offer-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-navigation {
+  display: flex;
+}
+
+.btn-back {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr;
+  gap: 40px;
+}
+
+/* Left Column: Gallery & Store */
+.detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.gallery-wrapper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.main-image {
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #f8fafc;
+  border-radius: var(--radius-md);
+}
+
+.main-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.thumbnails-list {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.thumb-btn {
+  width: 70px;
+  height: 70px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  transition: var(--transition-fast);
+}
+
+.thumb-btn.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.thumb-btn img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+.store-panel {
+  padding: 24px;
+}
+
+.store-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.store-panel-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.store-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.store-name-row h3 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.store-panel-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.store-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+
+.branches-quick-list {
+  margin-top: 20px;
+}
+
+.branches-quick-list h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.branch-item-quick {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.font-sm {
+  font-size: 16px;
+  margin-top: 2px;
+}
+
+.branch-quick-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.branch-quick-hours {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Right Column: Title, pricing & timeline */
+.detail-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.badge-row-detail {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offer-title-detail {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.price-box-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.price-row-detail {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.detail-offer-price {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--danger);
+}
+
+.detail-original-price {
+  font-size: 18px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.savings-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.savings-text strong {
+  color: var(--primary);
+}
+
+.actions-box-detail {
+  display: flex;
+  gap: 14px;
+}
+
+.actions-box-detail .btn-primary {
+  flex: 1;
+}
+
+.btn-icon-only {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.timeline-box {
+  padding: 16px 20px;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.timeline-dates {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeline-date-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.timeline-date-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.timeline-arrow {
+  color: var(--text-muted);
+}
+
+/* Coupon Box */
+.coupon-box {
+  padding: 20px;
+  border: 2px dashed var(--primary);
+  background: rgba(26, 107, 60, 0.02);
+}
+
+.coupon-icon-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.coupon-icon-header span {
+  font-size: 28px;
+  color: var(--primary);
+}
+
+.coupon-icon-header h4 {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.coupon-icon-header p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.coupon-action-area {
+  margin-bottom: 10px;
+}
+
+.revealed-coupon-wrapper {
+  display: flex;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.coupon-code-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+}
+
+.btn-copy {
+  border-radius: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.coupon-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Product Spec panel */
+.product-panel {
+  padding: 20px;
+}
+
+.product-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.product-panel-header h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-meta-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.meta-name {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.meta-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Responsive details */
+@media (max-width: 991px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

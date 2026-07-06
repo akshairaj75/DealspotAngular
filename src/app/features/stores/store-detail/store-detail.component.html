@@ -1,0 +1,174 @@
+<div class="spinner-container" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="store-detail-container" *ngIf="!loading && store()">
+  <!-- Store Hero Banner -->
+  <div class="store-hero-banner card">
+    <div class="store-hero-left">
+      <div class="store-detail-logo-wrapper">
+        <img [src]="store()?.logo_url" [alt]="store() | translate:'name'">
+      </div>
+      <div class="store-hero-text">
+        <div class="store-title-row">
+          <h1>{{ store() | translate:'name' }}</h1>
+          <span class="material-icons-round verified-icon" *ngIf="store()?.is_verified === 1" title="Verified Store">verified</span>
+        </div>
+        <p class="store-category">{{ store()?.category?.name_en || 'Retail Brand' }}</p>
+        <div class="store-meta-specs">
+          <span *ngIf="store()?.cr_number">CR: {{ store()?.cr_number }}</span>
+          <span *ngIf="store()?.vat_number">VAT: {{ store()?.vat_number }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="store-hero-right">
+      <button 
+        class="btn" 
+        [class.btn-primary]="!isFollowing()" 
+        [class.btn-outline]="isFollowing()"
+        (click)="toggleFollow()"
+      >
+        <span class="material-icons-round">{{ isFollowing() ? 'check' : 'favorite' }}</span>
+        <span>{{ isFollowing() ? 'Following Store' : 'Follow Store' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Store Navigation Tabs -->
+  <div class="store-tabs-bar">
+    <button 
+      class="store-tab-btn" 
+      [class.active]="activeTab() === 'offers'"
+      (click)="switchTab('offers')"
+    >
+      <span class="material-icons-round">local_offer</span>
+      <span>{{ currentLang() === 'en' ? 'Active Offers' : 'العروض النشطة' }} ({{ offers().length }})</span>
+    </button>
+    <button 
+      class="store-tab-btn" 
+      [class.active]="activeTab() === 'flyers'"
+      (click)="switchTab('flyers')"
+    >
+      <span class="material-icons-round">menu_book</span>
+      <span>{{ currentLang() === 'en' ? 'Weekly Flyers' : 'المنشورات الأسبوعية' }} ({{ flyers().length }})</span>
+    </button>
+    <button 
+      class="store-tab-btn" 
+      [class.active]="activeTab() === 'branches'"
+      (click)="switchTab('branches')"
+    >
+      <span class="material-icons-round">place</span>
+      <span>{{ currentLang() === 'en' ? 'Branches' : 'فروعنا' }} ({{ branches().length }})</span>
+    </button>
+  </div>
+
+  <!-- Tab Contents Viewport -->
+  <div class="store-tab-content">
+    
+    <!-- 1. Offers Grid -->
+    <div *ngIf="activeTab() === 'offers'">
+      <div class="grid-cards" *ngIf="offers().length > 0; else noOffers">
+        <div class="offer-grid-card card" *ngFor="let offer of offers()">
+          <span class="badge badge-discount discount-badge-float">-{{ offer.discount_pct }}%</span>
+          <div class="offer-card-image">
+            <img [src]="offer.product?.primary_image_url || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=60'" [alt]="offer | translate:'title'">
+          </div>
+          <div class="offer-card-body">
+            <h3 class="offer-title-main" style="height: 50px;">
+              <a [routerLink]="['/offers', offer.id]">{{ offer | translate:'title' }}</a>
+            </h3>
+            <div class="price-row">
+              <span class="offer-price">{{ offer.offer_price }} SAR</span>
+              <span class="original-price">{{ offer.original_price }} SAR</span>
+            </div>
+            <div class="offer-card-footer">
+              <span class="valid-date">Ends: {{ offer.valid_until }}</span>
+              <span class="badge badge-flash" *ngIf="offer.is_flash === 1">Flash</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-template #noOffers>
+        <div class="empty-state">
+          <span class="material-icons-round empty-state-icon">local_offer</span>
+          <h3 class="empty-state-title">No active offers</h3>
+          <p class="empty-state-desc">This store currently has no active discount offers published.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- 2. Flyers Grid -->
+    <div *ngIf="activeTab() === 'flyers'">
+      <div class="grid-cards" *ngIf="flyers().length > 0; else noFlyers">
+        <div class="flyer-card card" *ngFor="let flyer of flyers()">
+          <div class="flyer-image-wrapper" style="height: 260px;">
+            <img [src]="flyer.cover_image_url" [alt]="flyer | translate:'title'">
+            <div class="flyer-overlay">
+              <a [routerLink]="['/flyers', flyer.id]" class="btn btn-primary">
+                <span class="material-icons-round">auto_stories</span>
+                <span>Open Flyer</span>
+              </a>
+            </div>
+          </div>
+          <div class="flyer-card-body">
+            <h3 class="flyer-title">
+              <a [routerLink]="['/flyers', flyer.id]">{{ flyer | translate:'title' }}</a>
+            </h3>
+            <p class="flyer-pages-count">{{ flyer.total_pages }} Pages</p>
+          </div>
+        </div>
+      </div>
+      <ng-template #noFlyers>
+        <div class="empty-state">
+          <span class="material-icons-round empty-state-icon">menu_book</span>
+          <h3 class="empty-state-title">No flyers available</h3>
+          <p class="empty-state-desc">This store currently has no brochures or pamphlets active.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- 3. Branches Grid -->
+    <div *ngIf="activeTab() === 'branches'">
+      <div class="grid-branches" *ngIf="branches().length > 0; else noBranches">
+        <div class="branch-card card" *ngFor="let b of branches()">
+          <div class="branch-header">
+            <span class="material-icons-round branch-icon">place</span>
+            <div class="branch-titles">
+              <h3 class="branch-name">{{ b.branch_name }}</h3>
+              <p class="branch-coords">Lat: {{ b.latitude }}, Long: {{ b.longitude }}</p>
+            </div>
+          </div>
+          <div class="branch-body">
+            <div class="branch-info-row">
+              <span class="material-icons-round text-muted">schedule</span>
+              <span>Open: {{ b.open_time.slice(0, 5) }} - {{ b.close_time.slice(0, 5) }}</span>
+            </div>
+            <div class="branch-info-row">
+              <span class="material-icons-round text-muted">check_circle</span>
+              <span class="text-success" *ngIf="b.is_active === 1">Active Branch</span>
+            </div>
+          </div>
+          <div class="branch-footer">
+            <a 
+              [href]="'https://www.google.com/maps/search/?api=1&query=' + b.latitude + ',' + b.longitude" 
+              target="_blank"
+              class="btn btn-outline w-full"
+            >
+              <span class="material-icons-round">map</span>
+              <span>Google Maps Link</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <ng-template #noBranches>
+        <div class="empty-state">
+          <span class="material-icons-round empty-state-icon">place</span>
+          <h3 class="empty-state-title">No branches registered</h3>
+          <p class="empty-state-desc">This store has no physical locations saved in this city.</p>
+        </div>
+      </ng-template>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,125 @@
+<div class="spinner-container" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="product-detail-container" *ngIf="!loading && product()">
+  <!-- Navigation Header -->
+  <div class="detail-navigation">
+    <a routerLink="/offers" class="btn-outline btn btn-back">
+      <span class="material-icons-round">arrow_back</span>
+      <span>Back to Directory</span>
+    </a>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Left: Gallery & Barcode specs -->
+    <div class="detail-left">
+      <div class="gallery-wrapper card">
+        <div class="main-image">
+          <img [src]="activeImage()" [alt]="product() | translate:'name'">
+        </div>
+        <div class="thumbnails-list" *ngIf="product()?.images && product()!.images!.length > 1">
+          <button 
+            *ngFor="let img of product()?.images" 
+            (click)="activeImage.set(img.image_url)"
+            class="thumb-btn"
+            [class.active]="activeImage() === img.image_url"
+          >
+            <img [src]="img.image_url" alt="thumbnail">
+          </button>
+        </div>
+      </div>
+
+      <!-- Catalogue meta details card -->
+      <div class="barcode-card card">
+        <div class="barcode-header">
+          <span class="material-icons-round">qr_code_2</span>
+          <h4>{{ currentLang() === 'en' ? 'Item Identification' : 'بيانات التعريف' }}</h4>
+        </div>
+        <div class="barcode-body">
+          <div class="meta-item">
+            <span>SKU:</span>
+            <strong>{{ product()?.sku }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Barcode:</span>
+            <strong>{{ product()?.barcode }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Item Unit:</span>
+            <strong>{{ product()?.unit_size }} {{ product()?.unit }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Specs list & related offers -->
+    <div class="detail-right">
+      <div class="product-header-info">
+        <span class="brand-badge">{{ product() | translate:'brand' }}</span>
+        <h1 class="product-title">{{ product() | translate:'name' }}</h1>
+        <p class="product-desc" *ngIf="product() | translate:'description'">
+          {{ product() | translate:'description' }}
+        </p>
+      </div>
+
+      <!-- Attributes/Specification Table -->
+      <div class="specs-table-card card" *ngIf="product()?.details && product()!.details!.length > 0">
+        <div class="specs-header">
+          <span class="material-icons-round">list_alt</span>
+          <h3>{{ currentLang() === 'en' ? 'Technical Specifications' : 'المواصفات الفنية' }}</h3>
+        </div>
+        <div class="specs-body">
+          <table class="specs-table">
+            <tbody>
+              <tr *ngFor="let detail of product()?.details">
+                <td class="spec-key">{{ detail | translate:'attr_key' }}</td>
+                <td class="spec-val">{{ detail | translate:'attr_value' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Related Active Offers loop -->
+      <div class="related-offers-section">
+        <h3 class="related-title">
+          <span class="material-icons-round text-primary">local_offer</span>
+          <span>{{ currentLang() === 'en' ? 'Active Offers for this Item' : 'العروض النشطة لهذا المنتج' }}</span>
+        </h3>
+
+        <div class="offers-vertical-list" *ngIf="relatedOffers().length > 0; else noRelatedOffers">
+          <div class="related-offer-item card" *ngFor="let offer of relatedOffers()">
+            <div class="related-offer-store-logo">
+              <img [src]="offer.store?.logo_url" alt="store logo">
+            </div>
+            <div class="related-offer-info">
+              <h4>
+                <a [routerLink]="['/offers', offer.id]">{{ offer | translate:'title' }}</a>
+              </h4>
+              <p class="related-offer-dates">Valid until: {{ offer.valid_until }}</p>
+            </div>
+            <div class="related-offer-price-area">
+              <span class="related-offer-price">{{ offer.offer_price }} SAR</span>
+              <span class="related-original-price">{{ offer.original_price }} SAR</span>
+            </div>
+            <div class="related-offer-actions">
+              <a [routerLink]="['/offers', offer.id]" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                View Deal
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <ng-template #noRelatedOffers>
+          <div class="empty-state">
+            <span class="material-icons-round empty-state-icon">sentiment_dissatisfied</span>
+            <h4 class="empty-state-title">No related deals</h4>
+            <p class="empty-state-desc">There are no active offers for this product in your selected city.</p>
+          </div>
+        </ng-template>
+      </div>
+
+    </div>
+  </div>
+</div>
